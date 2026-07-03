@@ -936,8 +936,10 @@ function editor(name, from, to, cc, subject, body, inreplyto, references) {
 	childhtml += "<div><label for='subject'>Subject</label><input type='text' id='subject' name='subject' value='" + subject + "'></input></div>";
 	childhtml += "<div><label for='priority'>Priority</label><select name='priority'><option value='1'>Highest</option><option value='2'>High</option><option value='3' selected>Normal</option><option value='4'>Low</option><option value='5'>Lowest</option></select></div>";
 	childhtml += "</div>";
-	if (inreplyto.length > 0) {
+	if (inreplyto !== undefined && inreplyto.length > 0) {
 		inreplyto = "<" + inreplyto + ">";
+	} else {
+		inreplyto = "";
 	}
 	childhtml += "<input type='hidden' name='inreplyto' value='" + inreplyto + "'>";
 	childhtml += "<input type='hidden' name='references' value='" + (references.length > 0 ? (references + "\r\n " + inreplyto) : inreplyto) + "'>";
