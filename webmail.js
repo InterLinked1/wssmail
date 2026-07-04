@@ -2605,9 +2605,13 @@ function handleMessage(e) {
 				console.debug("Fallback display");
 				msg += "<div class='msg-body'><div class='plaintext-ff'>" + escapeHTML(body) + "</div></div>";
 			} else {
-				console.debug("No plain text version available");
-				/* No plain text part available, only HTML (possibly) */
-				msg += "<div class='msg-body'><div class='plaintext-ff'>" + "<b><i>This message does not contain a plain text part; an HTML version may be available.</i></b>" + "</div></div>";
+				if (viewRaw) {
+					setError("Failed to retrieve message from IMAP server");
+				} else {
+					console.debug("No plain text version available");
+					/* No plain text part available, only HTML (possibly) */
+					msg += "<div class='msg-body'><div class='plaintext-ff'>" + "<b><i>This message does not contain a plain text part; an HTML version may be available.</i></b>" + "</div></div>";
+				}
 			}
 			if (jsonData.attachments.length > 0) {
 				msg + "<div class='msg-attachments'>";
