@@ -1028,11 +1028,11 @@ function doReply(replyto, replycc) {
 	for (i = 0; i < idents.length; i++) {
 		/* See if any of the identities was any of the recipients of the message to which we're replying. */
 		var email = extractEmailAddress(idents[i]);
-		/* Check if either the To or Cc headers for the message to which we're replying
+		/* Check if either the To, Cc, or Reply-To headers for the message to which we're replying
 		 * contained any of our identities; if so, use the identity we find.
 		 * Can't just use indexOf here, because for each identity, we need to do a comparison
 		 * using just the email address */
-		if (recipientListContainsIdentity(lastto, email) || recipientListContainsIdentity(lastcc, email)) {
+		if (recipientListContainsIdentity(lastto, email) || recipientListContainsIdentity(lastcc, email) || (lastreplyto !== undefined && recipientListContainsIdentity(lastreplyto, email))) {
 			from = idents[i]; /* Use the full identity, not just the email portion (on match) */
 			console.debug("Overriding from identity to " + from);
 			break;
@@ -1073,9 +1073,15 @@ function replyHelper(isReplyAll) {
 
 	if (lastreplyto.length > 0) {
 		/* If explicit Reply-To header was present, use that instead of From */
+		var all_idents = getArraySetting('identities');
 		for (var x in lastreplyto) {
 			x = lastreplyto[x];
-			/* Don't skip anything in the Reply-To header, use that explicitly */
+			/* Don't skip anything in the Reply-To header, use that explicitly,
+			 * unless one of the addresses is one of our identities. */
+			if (recipientListContainsIdentity(all_idents, extractEmailAddress(x))) {
+				console.debug("Not adding redundant recipient " + x + " from Reply-To header");
+				continue;
+			}
 			reply_to += (reply_to === "" ? "" : ", ") + x;
 			all_recipients.push(extractEmailAddress(x));
 		}
@@ -2657,7 +2663,7 @@ function handleMessage(e) {
 			if (!viewPreview) {
 				/* If we're not actually using the preview pane, put it in a new tab */
 				var childhtml = "<html><head>";
-				childhtml += "<title>" + (jsonData.subject !== undefined ? jsonData.subject : "(no subject)") + "</title>";
+				childhtml += "<title>" + (jsonData.subject !== undefined ? jsonData.subject : (viewRaw ? "Message Source" : "(no subject)")) + "</title>";
 				childhtml += "<link rel='stylesheet' type='text/css' href='style.css'><link rel='stylesheet' type='text/css' href='message.css'></head><body>";
 				childhtml += (viewRaw || !viewHTML) ? "<div class='plaintext'>" : "<div>";
 				childhtml += msg;

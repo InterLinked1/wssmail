@@ -66,7 +66,8 @@ function send_message(array $webMailCookie, bool $send) {
 	$smtpDebug = false; /* Enable for SMTP debugging */
 	$connInfo = "Connecting to ";
 	$progname = "wssmail";
-	$progver = "0.1.1";
+	$progver = "1.0.0";
+	$userAgent = "$progname $progver (https://github.com/InterLinked1/wssmail)";
 	/* The only actual mandatory fields here is "To". */
 	if (strlen($_POST['to']) < 1) {
 		return "Missing recipient (To)";
@@ -90,6 +91,13 @@ function send_message(array $webMailCookie, bool $send) {
 	/* We don't need to do any validation here. That's the SMTP server's responsibility.
 	 * e.g. validation of the From address, etc.
 	 * If something is wrong with the message, it will get rejected and we can just return that error. */
+
+	if ($subject === "") {
+		if (!isset($_SESSION['emptysubject_nowarn']) || $_SESSION['emptysubject_nowarn'] !== 1) {
+			$_SESSION['emptysubject_nowarn'] = 1;
+			return "Your message doesn't have a subject. Resubmit to send anyways.";
+		}
+	}
 
 	/* Create the actual message. At this time, we only support plain text messages. */
 
@@ -127,7 +135,7 @@ function send_message(array $webMailCookie, bool $send) {
 	/* comma-delimited */
 	$msg .= "To: $from\r\n";
 	$msg .= "Content-Type: text/plain; charset=utf-8; format=flowed\r\n";
-	$msg .= "User-Agent: $progname $progver (https://github.com/InterLinked1/wssmail)\r\n";
+	$msg .= "User-Agent: $userAgent\r\n";
 	$msg .= "\r\n";
 	/* Create a format=flowed plain text body (RFC 3676 - 4.2) */
 	$ffbody = "";
@@ -252,7 +260,7 @@ function send_message(array $webMailCookie, bool $send) {
 					break;
 			}
 		}
-		$mail->addCustomHeader("User-Agent", "$progname $progver (PHP)");
+		$mail->addCustomHeader("User-Agent", $userAgent);
 		$mail->Body = $_POST['body'];
 
 		/* Attach attachments */
