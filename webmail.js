@@ -1806,6 +1806,9 @@ function escapeHTML(html) {
 
 function displayHeader(msg, name, val) {
 	if (val !== undefined) {
+		if (typeof val === 'string' || val instanceof String) {
+			val = val.trim();
+		}
 		msg += "<div><span class='hdr-name'>" + name + "</span><span class='hdr-val'>" + escapeHTML(val) + "</span></div>";
 	}
 	return msg;
@@ -1860,6 +1863,7 @@ function listTruncate(text, limit) {
 	if (text === undefined) {
 		return "";
 	}
+	text = text.trim();
 	if (text.length > limit) {
 		text = text.substring(0, limit) + "...";
 	}
