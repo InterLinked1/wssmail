@@ -605,6 +605,7 @@ startHTML();
 							<option value="86400">1 day</option>
 							<option value="604800">1 week</option>
 							<option value="2592000">1 month</option>
+							<option value="31536000">1 year</option>
 							<?php
 						}
 						?>
