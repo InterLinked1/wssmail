@@ -75,3 +75,4 @@ registerSetting("Automark read when deleting/junking a message", 'automark-seen'
 registerSetting("Autoreconnect upon server/network disconnect", 'autoreconnect', 'autoreconnect', false);
 registerSetting("Dark Mode in message pane", 'darkmode', 'darkmode', false);
 registerSetting("Allow desktop notifications", 'desktopnotifications', 'desktopnotifications', true);
+registerSetting("Manually calculate folder sizes if needed", 'manualsizecalculations', 'manualsizecalculations', true);

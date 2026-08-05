@@ -196,6 +196,13 @@ async function tryLogin() {
 			 * this doesn't improve security at all but at least makes it harder for the server admin to accidentally see the password */
 			password: btoa(pt)
 		}
+
+		/* If logging in to a huge IMAP server that doesn't support LIST-STATUS and STATUS=SIZE,
+		 * it may not be worth trying to calculate sizes. */
+		if (!getBoolSetting('manualsizecalculations')) {
+			payload.skip_size_calculations = true;
+		}
+
 		payload = JSON.stringify(payload);
 		attempted_auth = true;
 		ws.send(payload);
