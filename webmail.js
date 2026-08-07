@@ -34,6 +34,7 @@ var allSelected = false;
 var lastNumPages = 0;
 var currentUID = 0;
 var doingExport = false;
+var doingReplyRefetch = false;
 
 /* For replies */
 var lastfrom = null;
@@ -44,6 +45,8 @@ var lastsubject = null;
 var lastbody = null;
 var lastsent = null;
 var lastmsgid = null;
+var lastFetchType = null;
+var lastReplyAll = false;
 var references = null;
 
 function resetConnection() {
@@ -1005,7 +1008,7 @@ function recipientListContainsIdentity(list, identity) {
 	return false;
 }
 
-function doReply(replyto, replycc) {
+function doReply(isReplyAll, replyto, replycc) {
 	if (currentUID < 1) {
 		setError("No message is currently selected!");
 		return;
@@ -1013,10 +1016,28 @@ function doReply(replyto, replycc) {
 
 	var replysubject = lastsubject.substring(0, 3) === "Re:" ? lastsubject : ("Re: " + lastsubject); /* Don't prepend Re: if it's already there */
 
+	if (getBoolSetting("pt-replies") && lastFetchType !== "pt") {
+		/* If we fetched the HTML or message source (raw), fetch the plain text component to reply to.
+		 * Although Mozilla clients will use the PT or HTML version for replies depending on what was being replied to,
+		 * since we don't have an editor that supports to HTML, it doesn't really make sense to do that. */
+
+		/* Similar to message exports, temporarily overwrite the view types to force a PT download */
+		console.debug("Refetching message for plain text component for reply");
+		doingReplyRefetch = true;
+		var oldRaw = viewRaw;
+		var oldHTML = viewHTML;
+		viewRaw = false;
+		viewHTML = false;
+		lastReplyAll = isReplyAll;
+		commandFetchMessage(currentUID, false); /* Message was already viewed, in any case, no need to try marking it seen again now */
+		/* Restore */
+		viewRaw = oldRaw;
+		viewHTML = oldHTML;
+		/* The reply helper will get called again as appropriate after the plain text component comes back */
+		return;
+	}
+
 	/* Quote each line of the original message */
-	/* XXX If we fetched the HTML or message source (raw), we should fetch the plain text component to reply to
-	 * XXX Maybe not... for example, Thunderbird-based clients will use the PT or HTML version for replies depending on what was replied to,
-	 * so there may be an advantage to allowing the user to choose... */
 	var bodyMsg = (lastbody !== undefined ? lastbody.split('\r\n') : "");
 	var replybody = "";
 	/* Date should never be abbreviated, even if today, we always include the date.
@@ -1078,7 +1099,7 @@ function replyHelper(isReplyAll) {
 		return;
 	}
 
-	if (lastreplyto.length > 0) {
+	if (lastreplyto !== undefined && lastreplyto.length > 0) {
 		/* If explicit Reply-To header was present, use that instead of From */
 		var all_idents = getArraySetting('identities');
 		for (var x in lastreplyto) {
@@ -1126,10 +1147,10 @@ function replyHelper(isReplyAll) {
 			}
 		}
 	}
-	doReply(reply_to, reply_cc);
+	doReply(isReplyAll, reply_to, reply_cc);
 }
 
-function reply(to, cc) {
+function reply() {
 	replyHelper(false);
 }
 
@@ -2565,6 +2586,18 @@ function handleMessage(e) {
 				var filename = (lastsubject !== undefined ? lastsubject : jsonData.uid) + ".eml";
 				doDownload(filename, jsonData.body);
 				return;
+			} else if (doingReplyRefetch) {
+				doingReplyRefetch = false;
+				/* Only the body and the body type have changed, all the other metadata should be the same */
+				lastFetchType = "pt";
+				lastbody = jsonData.body;
+				/* Reinstigate the original operation, which should now succeed without refetch since we got the plain text component */
+				if (lastReplyAll) {
+					replyAll();
+				} else {
+					reply();
+				}
+				return;
 			}
 			endMessagePreview(); /* Stop preview of old message */
 
@@ -2579,11 +2612,11 @@ function handleMessage(e) {
 			lastto = jsonData.to;
 			lastcc = jsonData.cc;
 			lastsubject = jsonData.subject;
-			/* XXX We should really always be using the plain text body for replies */
 			lastbody = jsonData.body;
 			lastsent = jsonData.sent;
 			lastmsgid = jsonData.messageid;
 			lastreferences = jsonData.references !== undefined ? jsonData.references : "";
+			lastFetchType = viewRaw ? "raw" : "pt";
 
 			if (!viewRaw) {
 				msg += "<div id='msg-headers'>";
@@ -2617,6 +2650,7 @@ function handleMessage(e) {
 				/* Use an iframe to display arbitrary HTML "safely" */
 				msg += "<div id='html-body' class='msg-body html-body'></div>";
 				htmlframe = true;
+				lastFetchType = "html";
 			} else if (body !== undefined) {
 				/* Fallback to display plain text anyways */
 				console.debug("Fallback display");
