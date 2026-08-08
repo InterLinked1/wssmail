@@ -206,6 +206,11 @@ async function tryLogin() {
 			payload.skip_size_calculations = true;
 		}
 
+		/* If LIST-STATUS isn't supported, it may not even be worth getting the folder counts */
+		if (!getBoolSetting('manualfoldercounts')) {
+			payload.skip_folder_counts = true;
+		}
+
 		payload = JSON.stringify(payload);
 		attempted_auth = true;
 		ws.send(payload);
