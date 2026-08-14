@@ -75,6 +75,7 @@ registerSetting("Always use plain text component for replies", 'pt-replies', 'pt
 registerSetting("Automark read when deleting/junking a message", 'automark-seen', 'automarkseen', true);
 registerSetting("Autoreconnect upon server/network disconnect", 'autoreconnect', 'autoreconnect', false);
 registerSetting("Dark Mode in message pane", 'darkmode', 'darkmode', false);
+registerSetting("Allow immediate server notifications when new messages arrive (IDLE/NOTIFY)", 'allowidle', 'allowidle', true);
 registerSetting("Allow desktop notifications", 'desktopnotifications', 'desktopnotifications', true);
 registerSetting("Manually request folder counts if LIST-STATUS isn't supported", 'manualfoldercounts', 'manualfoldercounts', true);
 registerSetting("Manually calculate folder sizes if needed", 'manualsizecalculations', 'manualsizecalculations', true);

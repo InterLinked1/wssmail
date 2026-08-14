@@ -200,6 +200,11 @@ async function tryLogin() {
 			password: btoa(pt)
 		}
 
+		/* Is IDLE disabled? */
+		if (!getBoolSetting('allowidle')) {
+			payload.skip_idling = true;
+		}
+
 		/* If logging in to a huge IMAP server that doesn't support LIST-STATUS and STATUS=SIZE,
 		 * it may not be worth trying to calculate sizes. */
 		if (!getBoolSetting('manualsizecalculations')) {
