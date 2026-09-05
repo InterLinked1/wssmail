@@ -2793,10 +2793,9 @@ function handleMessage(e) {
 				defaultcss.innerHTML = "body { font-family: sans-serif; }";
 				frame.contentWindow.document.head.insertBefore(defaultcss, frame.contentWindow.document.head.firstChild);
 
-				/* For some reason just stuffing it in the head doesn't work, but this does: */
-				var base = frame.contentWindow.document.createElement('base');
-				base.setAttribute('target', '_blank');
-				frame.contentWindow.document.head.insertBefore(base, frame.contentWindow.document.head.firstChild);
+				/* Don't add a base tag with target=_blank, because that will also open jump links (navigation links to a target in the email)
+				 * in a new tab, when we should just scroll to that part of the message. External links already open in a new tab
+				 * even without explicitly modifying their targets (with or without preview), so we're all set. */
 			}
 
 			/* Display the message as seen in the message list */
