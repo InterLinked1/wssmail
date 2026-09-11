@@ -911,7 +911,7 @@ function upload() {
 
 function encodeHTMLEntities(str) {
 	var textArea = document.createElement('textarea');
-	textArea.innerHTML = str;
+	textArea.innerText = str;
 	return textArea.innerHTML;
 }
 
@@ -942,13 +942,18 @@ function editor(name, from, to, cc, subject, body, inreplyto, references) {
 		for (i = 0; i < idents.length; i++) {
 			if (!from.length && i == 0) {
 				selectedIdentity = from;
+			} else if (from.length) {
+				if (selectedIdentity == idents[i]) {
+					/* If we have an identity to use (above), it probably also is in the list, skip it so we don't duplicate the identity in the dropdown */
+					continue;
+				}
 			}
 			childhtml += "<option value='" + encodeHTMLEntities(idents[i]) + "'>" + encodeHTMLEntities(idents[i]) + "</option>";
 		}
 		childhtml += "<option value='custom-addr'>Customize From Address&#133;</option>";
 		childhtml += "</select></div>";
 	}
-	childhtml += "<div id='from-addr-current'>" + selectedIdentity + "</div>";
+	childhtml += "<div id='from-addr-current'>" + encodeHTMLEntities(selectedIdentity) + "</div>";
 	childhtml += "<div><label for='replyto'>Reply To</label><input type='text' id='replyto' name='replyto' placeholder='Same as From'></input></div>";
 	childhtml += "<div><label for='to'>To</label><input type='text' id='to' name='to' value='" + to + "' required></input></div>";
 	childhtml += "<div><label for='cc'>Cc</label><input type='text' id='cc' name='cc' value='" + cc + "'></input></div>";
