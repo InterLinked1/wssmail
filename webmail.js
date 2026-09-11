@@ -2794,8 +2794,18 @@ function handleMessage(e) {
 				frame.contentWindow.document.head.insertBefore(defaultcss, frame.contentWindow.document.head.firstChild);
 
 				/* Don't add a base tag with target=_blank, because that will also open jump links (navigation links to a target in the email)
-				 * in a new tab, when we should just scroll to that part of the message. External links already open in a new tab
-				 * even without explicitly modifying their targets (with or without preview), so we're all set. */
+				 * in a new tab, when we should just scroll to that part of the message. */
+				var links = frame.contentWindow.document.getElementsByTagName('a');
+				for (var i = 0, len = links.length; i < len; i++) {
+					if (links[i].href) {
+						var rawHrefTarget = links[i].getAttribute("href");
+						/* If the link is external, explicitly make sure it opens in a new tab.
+						 * (If it's a navigation link within the email, we don't do that.) */
+						if (!rawHrefTarget.startsWith("#")) {
+							links[i].target = '_blank';
+						}
+					}
+				}
 			}
 
 			/* Display the message as seen in the message list */
