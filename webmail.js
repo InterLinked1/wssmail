@@ -1760,8 +1760,9 @@ function formatPT(body) {
 
 	/* Make links hyperlinks.
 	 * We stop at whitespace or a '>' (for URLs formatted like <URL>, since '>' isn't valid in URLs unencoded. However, since we already escaped the HTML, we are really looking for '&gt;'
-	 * Ditto for end parenthesis (not escaped). */
-	var urlRegex = /(https?:\/\/[^\s<>]+?)(?=(?:&gt;|\)|\s|$))/g;
+	 * Ditto for end parenthesis (not escaped).
+	 * A lot of characters can be in URLs, including . and ) so don't stop too prematurely */
+	var urlRegex = /(https?:\/\/[^\s<>]+?)(?=(?:&gt;|\s|$))/g;
 	body = body.replace(urlRegex, '<a href="$1" target="_blank" rel="noreferrer">$1</a>')
 
 	return body;
