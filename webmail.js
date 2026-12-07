@@ -1184,6 +1184,9 @@ function forward() {
 	fwdbody += "Date: \t" + getTimestampFromEpoch(lastsent) + "\r\n";
 	fwdbody += "From:  " + lastfrom + "\r\n";
 	fwdbody += "To: \t" + lastto + "\r\n";
+	if (lastcc) {
+		fwdbody += "Cc: \t" + lastcc + "\r\n";
+	}
 	fwdbody += "\r\n\r\n\r\n";
 	fwdbody += lastbody;
 	editor("Forward", document.getElementById('fromaddress').value, '', '', 'Fwd: ' + lastsubject, fwdbody, lastmsgid, lastreferences);
