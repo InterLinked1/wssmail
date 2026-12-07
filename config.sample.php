@@ -47,6 +47,10 @@ $settings['tls']['noverify'] = array('localhost', '127.0.0.1');
 /* Base WebSocket URI path to use in the connection. Default is '/webmail' */
 # $settings['websocket']['uri'] = '/webmail';
 
+/* Whether to allow messages with an empty body (common for messages with 'EOM' in the subject).
+ * By default, this is disabled. */
+# $settings['smtp']['allow_empty'] = false;
+
 /* If set, these settings will force the settings to the provided configuration,
  * and they will not be user-configurable.
  */

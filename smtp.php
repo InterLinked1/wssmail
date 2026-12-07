@@ -262,6 +262,9 @@ function send_message(array $webMailCookie, bool $send) {
 		}
 		$mail->addCustomHeader("User-Agent", $userAgent);
 		$mail->Body = $_POST['body'];
+		if ($settings['smtp']['allow_empty']) {
+			$mail->AllowEmpty = true;
+		}
 
 		/* Attach attachments */
 		$numAttachments = count($_FILES['attachments']['name']);
@@ -292,8 +295,12 @@ function send_message(array $webMailCookie, bool $send) {
 			if (!$mail->send()) {
 				/* PHPMailer does not make it easy to get the actual error that occured!
 				 *
-				 * $mail->ErrorInfo is useless, it's usually just "SMTP connect() failed. https://github.com/PHPMailer/PHPMailer/Troubleshooting",
+				 * $mail->ErrorInfo is usually useless, it's usually just "SMTP connect() failed. https://github.com/PHPMailer/PHPMailer/Troubleshooting",
 				 * even though that may not be accurate. Either way, completely useless.
+				 *
+				 * (There are some exceptions; for example, if the message body is empty,
+				 *  then $mail->ErrorInfo will indicate this and $GLOBALS['smtpErrorMsg'] will be empty
+				 *  since we didn't even connect to the server.)
 				 *
 				 * You would think that $mail->getSMTPInstance()->getLastReply() might do this,
 				 * but at this point, the "last reply" is likely 221 2.0.0 Closing Connection.
@@ -306,7 +313,7 @@ function send_message(array $webMailCookie, bool $send) {
 				if ($smtpDebug) {
 					return $connInfo;
 				} else {
-					return $connInfo . "<br>Error: " . $GLOBALS['smtpErrorMsg'];
+					return $connInfo . "<br>Error: " . ($GLOBALS['smtpErrorMsg'] ? $GLOBALS['smtpErrorMsg'] : $mail->ErrorInfo);
 				}
 			}
 		} else {
